@@ -48,8 +48,8 @@ pull_from_ecr:
 
 use_windows_in_ci:
     type: bool
-    help: Should CI in the instantiated template also use Windows runners?
-    default: no
+    help: Should CI build and test the plugin on Windows? Answer no only when neither the plugin nor its tests use .NET Framework or WPF
+    default: yes
 
 
 
