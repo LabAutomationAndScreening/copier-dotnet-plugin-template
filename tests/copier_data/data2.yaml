@@ -23,5 +23,3 @@ repo_names_for_codespaces_read_permissions: best-repo,good-project
 
 # Data added based on the specifics of this template
 plugin_project_name: Initech.Reports
-plugin_package_directory: bin/Release/net8.0
-dotnet_sdk_version: 8.0.404

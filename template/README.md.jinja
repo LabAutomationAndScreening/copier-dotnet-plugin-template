@@ -32,7 +32,7 @@ Multi-step workflows are defined as [Task](https://taskfile.dev) tasks. Run `tas
 
 
 ## Plugin project
-The repository needs one solution file in its root, and the plugin's project in `{{ plugin_project_name }}/{{ plugin_project_name }}.csproj`. A Release build has to put the files to release in `{{ plugin_project_name }}/{{ plugin_package_directory }}`, including `{{ plugin_project_name }}.dll`. CI builds the solution, runs its tests and keeps that folder as the `plugin-package` artifact.
+The repository needs one solution file in its root, and the plugin's project in `{{ plugin_project_name }}/{{ plugin_project_name }}.csproj`. CI builds the solution and runs its tests.
 
 
 ## Releasing

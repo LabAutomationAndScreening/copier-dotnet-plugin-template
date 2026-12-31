@@ -131,11 +131,6 @@ jobs:
     timeout-minutes: {% endraw %}{{ gha_medium_timeout_minutes }}{% raw %}
     permissions:
       contents: read # needed to check out the code
-    defaults:
-      run:
-        shell: bash
-    env:
-      PACKAGE_DIRECTORY: {% endraw %}{{ plugin_project_name }}/{{ plugin_package_directory }}{% raw %}
     steps:
       - name: Checkout code
         uses: actions/checkout@{% endraw %}{{ gha_checkout }}{% raw %}
@@ -155,20 +150,6 @@ jobs:
 
       - name: Run tests # passes when the solution has no test project
         run: dotnet test --configuration Release --no-build
-
-      - name: Confirm the plugin's DLL is in the package
-        run: |
-          if [ ! -f "$PACKAGE_DIRECTORY/{% endraw %}{{ plugin_project_name }}{% raw %}.dll" ]; then
-            echo "::error::The build did not put {% endraw %}{{ plugin_project_name }}{% raw %}.dll in $PACKAGE_DIRECTORY"
-            exit 1
-          fi
-
-      - name: Upload the package
-        uses: actions/upload-artifact@{% endraw %}{{ gha_upload_artifact }}{% raw %}
-        with:
-          name: plugin-package
-          path: ${{ env.PACKAGE_DIRECTORY }}
-          if-no-files-found: error
 
   confirm-on-tagged-copier-template:
     if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}

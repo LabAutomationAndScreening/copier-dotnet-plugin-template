@@ -11,16 +11,6 @@ plugin_project_name:
     help: What is the name of the plugin's project? Its folder, its .csproj file and its DLL all have this name (e.g. MyCompany.MyFeature.Plugin)
     validator: "{% if not (plugin_project_name | regex_search('^[A-Za-z_][A-Za-z0-9_]*([.][A-Za-z_][A-Za-z0-9_]*)*$')) %}Must be a .NET assembly name, such as MyCompany.MyFeature.Plugin{% endif %}"
 
-plugin_package_directory:
-    type: str
-    help: Which folder does a Release build put the files to release in, relative to the project's folder? Everything in it is released, so it shouldn't hold DLLs of the host application
-    default: bin/Release/net48/Plugin
-
-dotnet_sdk_version:
-    type: str
-    help: What version of the .NET SDK should CI build with (a version, or a pattern such as 10.0.x)? An SDK also builds for older target frameworks, including .NET Framework
-    default: 10.0.x
-
 # Questions managed by upstream template
 repo_name:
     type: str
