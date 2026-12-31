@@ -121,6 +121,7 @@ class ContextUpdater(ContextHook):
         context["gha_amazon_ecr_login"] = "v2.2.1"
         context["gha_setup_node"] = "v7.2.0"
         context["gha_pnpm_setup"] = "v2.1.0"
+        context["gha_setup_dotnet"] = "v6.1.0"
         context["gha_action_gh_release"] = "v3.1.0"
         context["gha_codecov"] = "v7.1.1"
         context["gha_mutex"] = "1ebad517141198e08d47cf72f3c0975316620a65 # v1.0.0-alpha.10"

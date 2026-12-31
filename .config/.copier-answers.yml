@@ -1,5 +1,5 @@
 # Changes here will be overwritten by Copier
-_commit: v0.4.88-4-g54fdf99b
+_commit: v0.4.88-5-gdbe8473b
 _src_path: gh:LabAutomationAndScreening/copier-base-template.git
 copier_answers_directory: .config
 description: Copier template for .NET plugins that are built as DLLs and loaded by
