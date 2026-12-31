@@ -1,0 +1,114 @@
+{% raw %}name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run (test the workflow, skip actual release)"
+        type: boolean
+        default: false
+
+env:
+  PLUGIN_PROJECT: {% endraw %}{{ plugin_project_name }}{% raw %}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read # need to explicitly provide this whenever defining permissions because the default value is 'none' for anything not explicitly set when permissions are defined
+
+jobs:
+  guard:
+    name: Guard on a passing CI run
+    runs-on: {% endraw %}{{ gha_linux_runner }}{% raw %}
+    timeout-minutes: {% endraw %}{{ gha_short_timeout_minutes }}{% raw %}
+    permissions:
+      contents: read # needed for checkout and git ls-remote
+      actions: read # needed to query CI workflow runs
+    outputs:
+      version: ${{ steps.get-version.outputs.version }}
+      ci-run-id: ${{ steps.get-ci-run-id.outputs.ci-run-id }}
+    steps:
+      - name: Fail if real release is not on main
+        if: ${{ !inputs.dry_run && github.ref != 'refs/heads/main' }}
+        run: |
+          echo "Real releases must run from main. Current ref: $GITHUB_REF"
+          exit 1
+      - name: Get CI run ID for this commit
+        id: get-ci-run-id
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ALL_RUNS=$(gh api "/repos/$GITHUB_REPOSITORY/actions/workflows/ci.yaml/runs?head_sha=$GITHUB_SHA")
+          echo "All ci.yaml runs for $GITHUB_SHA:"
+          echo "$ALL_RUNS" | jq '[.workflow_runs[] | {id, status, conclusion, created_at}]'
+          LATEST_RUN=$(echo "$ALL_RUNS" | jq '.workflow_runs | first')
+          RUN_ID=$(echo "$LATEST_RUN" | jq -r '.id')
+          STATUS=$(echo "$LATEST_RUN" | jq -r '.status')
+          CONCLUSION=$(echo "$LATEST_RUN" | jq -r '.conclusion')
+          echo "Most recent ci.yaml run: id=$RUN_ID status=$STATUS conclusion=$CONCLUSION"
+          if [ "$STATUS" != "completed" ] || [ "$CONCLUSION" != "success" ]; then
+            echo "Most recent ci.yaml run has not completed successfully. Wait for CI to pass before releasing."
+            exit 1
+          fi
+          echo "ci-run-id=$RUN_ID" >> "$GITHUB_OUTPUT"
+      - name: Checkout code
+        uses: actions/checkout@{% endraw %}{{ gha_checkout }}{% raw %}
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v6.1.0
+        with:
+          dotnet-version: '{% endraw %}{{ dotnet_sdk_version }}{% raw %}'
+      - name: Extract project version
+        id: get-version
+        run: |
+          VERSION=$(dotnet msbuild "$PLUGIN_PROJECT/$PLUGIN_PROJECT.csproj" -getProperty:Version)
+          echo "Project version: $VERSION"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+      - name: Check version tag does not already exist
+        env:
+          VERSION: ${{ steps.get-version.outputs.version }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          if python3 .github/workflows/git_tag.py --version "$VERSION" --confirm-tag-not-present; then
+            echo "Tag v$VERSION does not exist yet."
+          elif [ "$DRY_RUN" = "true" ]; then
+            echo "Tag v$VERSION already exists (dry run, continuing)."
+          else
+            echo "Tag v$VERSION already exists. Bump the version before releasing."
+            exit 1
+          fi
+
+  release:
+    name: Create GitHub Release
+    runs-on: {% endraw %}{{ gha_linux_runner }}{% raw %}
+    timeout-minutes: {% endraw %}{{ gha_short_timeout_minutes }}{% raw %}
+    needs:
+      - guard
+    permissions:
+      contents: write # needed to create GitHub releases
+      actions: read # needed to download the plugin package from the CI run
+    env:
+      VERSION: ${{ needs.guard.outputs.version }}
+    steps:
+      - name: Download the plugin package that CI built and tested
+        uses: actions/download-artifact@{% endraw %}{{ gha_download_artifact }}{% raw %}
+        with:
+          name: plugin-package
+          path: package
+          run-id: ${{ needs.guard.outputs.ci-run-id }}
+          github-token: ${{ github.token }}
+      - name: Prepare release assets
+        run: (cd package && zip -r "../$PLUGIN_PROJECT-v$VERSION.zip" .)
+      - name: Create GitHub Release
+        if: ${{ !inputs.dry_run }}
+        uses: softprops/action-gh-release@{% endraw %}{{ gha_action_gh_release }}{% raw %}
+        with:
+          tag_name: v${{ env.VERSION }}
+          target_commitish: ${{ github.sha }} # otherwise the tag lands on whatever the default branch is when this step runs, not the commit that was checked
+          name: {% endraw %}{{ repo_name }}{% raw %} v${{ env.VERSION }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            package/${{ env.PLUGIN_PROJECT }}.dll
+            ${{ env.PLUGIN_PROJECT }}-v${{ env.VERSION }}.zip{% endraw %}
