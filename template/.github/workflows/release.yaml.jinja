@@ -55,14 +55,15 @@ jobs:
           echo "ci-run-id=$RUN_ID" >> "$GITHUB_OUTPUT"
       - name: Checkout code
         uses: actions/checkout@{% endraw %}{{ gha_checkout }}{% raw %}
-      - name: Setup .NET SDK
-        uses: actions/setup-dotnet@v6.1.0
-        with:
-          dotnet-version: '{% endraw %}{{ dotnet_sdk_version }}{% raw %}'
       - name: Extract project version
         id: get-version
         run: |
-          VERSION=$(dotnet msbuild "$PLUGIN_PROJECT/$PLUGIN_PROJECT.csproj" -getProperty:Version)
+          PROJECT_FILE="$PLUGIN_PROJECT/$PLUGIN_PROJECT.csproj"
+          VERSION=$(python3 -c "import sys, xml.etree.ElementTree as ET; print(ET.parse(sys.argv[1]).findtext('.//VersionPrefix', '').strip())" "$PROJECT_FILE")
+          if [ -z "$VERSION" ]; then
+            echo "::error::$PROJECT_FILE has no VersionPrefix"
+            exit 1
+          fi
           echo "Project version: $VERSION"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
       - name: Check version tag does not already exist
@@ -87,19 +88,19 @@ jobs:
       - guard
     permissions:
       contents: write # needed to create GitHub releases
-      actions: read # needed to download the plugin package from the CI run
+      actions: read # needed to download the build artifact from the CI run
     env:
       VERSION: ${{ needs.guard.outputs.version }}
     steps:
-      - name: Download the plugin package that CI built and tested
+      - name: Download the plugin that CI built and tested
         uses: actions/download-artifact@{% endraw %}{{ gha_download_artifact }}{% raw %}
         with:
-          name: plugin-package
-          path: package
+          name: dotnet-build
+          path: dotnet-build
           run-id: ${{ needs.guard.outputs.ci-run-id }}
           github-token: ${{ github.token }}
       - name: Prepare release assets
-        run: (cd package && zip -r "../$PLUGIN_PROJECT-v$VERSION.zip" .)
+        run: (cd dotnet-build && zip -r "../$PLUGIN_PROJECT-v$VERSION.zip" .)
       - name: Create GitHub Release
         if: ${{ !inputs.dry_run }}
         uses: softprops/action-gh-release@{% endraw %}{{ gha_action_gh_release }}{% raw %}
@@ -110,5 +111,5 @@ jobs:
           generate_release_notes: true
           fail_on_unmatched_files: true
           files: |
-            package/${{ env.PLUGIN_PROJECT }}.dll
+            dotnet-build/${{ env.PLUGIN_PROJECT }}.dll
             ${{ env.PLUGIN_PROJECT }}-v${{ env.VERSION }}.zip{% endraw %}

@@ -32,14 +32,14 @@ Multi-step workflows are defined as [Task](https://taskfile.dev) tasks. Run `tas
 
 
 ## Plugin project
-The repository needs one solution file in its root, and the plugin's project in `{{ plugin_project_name }}/{{ plugin_project_name }}.csproj`. CI builds the solution and runs its tests.
+The repository needs one solution file in its root, and the plugin's project in `{{ plugin_project_name }}/{{ plugin_project_name }}.csproj`. A Release build has to gather the files to release in `{{ plugin_project_name }}/bin/Release/net48/Plugin`, including `{{ plugin_project_name }}.dll`; a target in the `.csproj` that runs after the build can copy them there. CI builds the solution, runs its tests and keeps that folder as the `dotnet-build` artifact.
 
 
 ## Releasing
 1. Set `VersionPrefix` in `{{ plugin_project_name }}.csproj` to the new version, merge that, and wait for CI to pass on `main`.
-1. Run the Release workflow on `main`. It creates the tag and the GitHub release, and attaches the DLL and a zip of the package that CI built and tested. Its dry run does everything except create the release, and can run on any branch.
+1. Run the Release workflow on `main`. It creates the tag and the GitHub release, and attaches the DLL and a zip of the `Plugin` folder that CI built and tested. Its dry run does everything except create the release, and can run on any branch.
 
-To try a change out before it is merged, download the `plugin-package` artifact from the CI run of its branch.
+To try a change out before it is merged, download the `dotnet-build` artifact from the CI run of its branch.
 
 
 ## Updating from the template
