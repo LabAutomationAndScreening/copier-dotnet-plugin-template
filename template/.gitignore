@@ -131,4 +131,17 @@ dist
 # Written by initialize-command.sh on every devcontainer start
 .devcontainer/.env
 
+# .NET build output
+[Bb]in/
+[Oo]bj/
+TestResults/
+*.nupkg
+
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
 # Ignores specific to this repository
