@@ -122,6 +122,42 @@ jobs:
     with:
       python-version: {% endraw %}{{ py313_version }}{% raw %} # only the shared tooling's scripts and hooks use Python
 
+  build:
+    needs:
+      - check-skip-duplicate
+      - changes
+    if: needs.check-skip-duplicate.outputs.should-run == 'true' && fromJSON(needs.changes.outputs.classes).code
+    runs-on: {% endraw %}{{ gha_windows_runner }}{% raw %} # .NET Framework tests only run on Windows
+    timeout-minutes: {% endraw %}{{ gha_medium_timeout_minutes }}{% raw %}
+    permissions:
+      contents: read # needed to check out the code
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@{% endraw %}{{ gha_checkout }}{% raw %}
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@{% endraw %}{{ gha_setup_dotnet }}{% raw %}
+        with:
+          dotnet-version: '{% endraw %}{{ dotnet_sdk_version }}{% raw %}'
+
+      - name: Install dependencies
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build --configuration Release --no-restore
+
+      - name: Run tests # passes when the solution has no test project
+        run: dotnet test --configuration Release --no-build
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@{% endraw %}{{ gha_upload_artifact }}{% raw %}
+        with:
+          name: dotnet-build
+          path: {% endraw %}{{ plugin_project_name }}{% raw %}/bin/Release/net48/Plugin/
+          if-no-files-found: error
+
   confirm-on-tagged-copier-template:
     if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
     uses: ./.github/workflows/confirm-on-tagged-copier-template.yaml
@@ -144,6 +180,7 @@ jobs:
       - changes
       - confirm-on-tagged-copier-template
       - pre-commit
+      - build
     permissions:
       statuses: write # needed to hold the required-check as pending while a copier _commit is untagged, and for updating status on Dependabot PRs
     if: always()
