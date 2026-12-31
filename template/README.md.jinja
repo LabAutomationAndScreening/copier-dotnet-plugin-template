@@ -31,5 +31,9 @@ To create a new repository using this template:
 Multi-step workflows are defined as [Task](https://taskfile.dev) tasks. Run `task --list` to see them; the definitions live in `.config/taskfiles/`, and `Taskfile.yaml` in the repo root is only a shim that includes them.
 
 
+## Plugin project
+The repository needs one solution file in its root, and the plugin's project in `{{ plugin_project_name }}/{{ plugin_project_name }}.csproj`. A Release build has to put the files to release in `{{ plugin_project_name }}/{{ plugin_package_directory }}`, including `{{ plugin_project_name }}.dll`. CI builds the solution, runs its tests and keeps that folder as the `plugin-package` artifact.
+
+
 ## Updating from the template
 This repository uses a copier template. To pull in the latest updates from the template, run `task copier-update`
