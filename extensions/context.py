@@ -69,6 +69,8 @@ class ContextUpdater(ContextHook):
         context["mutmut_version"] = ">=3.9.0"
         context["pyrefly_version"] = "==1.4.0"
         context["vacuum_openapi_version"] = "0.42.3"
+        #######
+        context["dotnet_sdk_version"] = "7.0.410"
 
         context["default_node_version"] = "24.22.1"
         context["nuxt_ui_version"] = "^4.10.0"
