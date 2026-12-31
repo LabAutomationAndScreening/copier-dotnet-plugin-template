@@ -139,7 +139,7 @@ repos:
       - id: check-added-large-files
         stages: [pre-commit]
         args: ["--maxkb=123"]
-        exclude: (uv.lock)|(pnpm-lock.yaml)|(\.dll$) # the host application's DLLs, which a plugin is compiled against, are often committed
+        exclude: (uv.lock)|(pnpm-lock.yaml)
       - id: check-json
         # exclude JSON5 or JSONC files with comments
         exclude: |
