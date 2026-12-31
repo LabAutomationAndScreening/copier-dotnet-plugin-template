@@ -89,7 +89,8 @@ _tasks:
   - command: |
         python3 '{{ _copier_conf.src_path }}/src/copier_tasks/remove_matching_lines.py' \
             --line-regex '^\s+--cov=\.config/taskfiles/scripts\s*$' \
-            --target-file pytest.ini
+            --target-file pytest.ini \
+            --missing-file-ok
   # Copier does not preserve executable permissions when instantiating the template, so we set them explicitly here.
   # git update-index is also needed because with core.fileMode=false (common on WSL2) git ignores the on-disk exec bit,
   # so a plain `git add` would not capture it. It is guarded on the file being tracked, since on an initial `copier copy`
@@ -129,6 +130,11 @@ _templates_suffix: .jinja
 
 _exclude:
     - "copier.yml"
+    # Python support that copier-base-template provides and plugins don't need yet. The files stay in template/ so that
+    # upstream changes to them keep arriving. To give plugins Python support, remove these lines.
+    - "/pytest.ini"
+    - "/.config/hooks/check_helpers_before_tests.py"
+    - "/.github/workflows/extract_project_version.py"
 
 # adapted from https://github.com/copier-org/copier-template-extensions#context-hook-extension
 _jinja_extensions:
