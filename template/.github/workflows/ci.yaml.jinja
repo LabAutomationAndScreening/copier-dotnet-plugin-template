@@ -138,7 +138,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup .NET SDK
-        uses: actions/setup-dotnet@v6.1.0
+        uses: actions/setup-dotnet@{% endraw %}{{ gha_setup_dotnet }}{% raw %}
         with:
           dotnet-version: '{% endraw %}{{ dotnet_sdk_version }}{% raw %}'
 
