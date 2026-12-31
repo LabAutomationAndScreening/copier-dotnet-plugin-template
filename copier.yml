@@ -78,6 +78,13 @@ _tasks:
         python3 '{{ _copier_conf.src_path }}/src/copier_tasks/remove_precommit_hooks.py' \
             --hook-id-regex '^\s*-\s+id:\s+(helmlint|helm-unittest)\s*$' \
             --target-file .pre-commit-config.yaml
+  # The generated repository has no Python project, only the Python scripts of its shared tooling, which the template
+  # repositories already lint and test. The hooks are removed here and not from template/.pre-commit-config.yaml, so that
+  # upstream changes to them merge cleanly.
+  - command: |
+        python3 '{{ _copier_conf.src_path }}/src/copier_tasks/remove_precommit_hooks.py' \
+            --hook-id-regex '^\s*-\s+id:\s+(uv-check|sync-dependencies-on-commit|sync-dependencies-post-checkout|no-nested-conftest|ruff|ruff-format|pylint|test-name-clause-separator|no-mock-assert-with-only-any|coverage-pragma-needs-reason|helpers-before-tests|pyrefly|tach)\s*$' \
+            --target-file .pre-commit-config.yaml
   # the taskfile scripts are copier-base-template's own; only it tests them, so only it measures their coverage
   - command: |
         python3 '{{ _copier_conf.src_path }}/src/copier_tasks/remove_matching_lines.py' \
