@@ -1,0 +1,69 @@
+# ============== WARNING ==============================================================================
+# File is managed by copier template: gh:LabAutomationAndScreening/copier-base-template.git
+# See .config/.copier-managed-files.json for details.
+#
+# You are welcome to make changes to this file in your repo if they are custom to your project,
+# but if the change should be shared with other projects, please backport it to the template repo.
+# =====================================================================================================
+import argparse
+import subprocess
+import sys
+
+
+def run_git(*args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(  # noqa: S603 # git with this script's own arguments
+        ["git", *args],  # noqa: S607 # whichever git is on PATH
+        check=False,
+        stdout=subprocess.PIPE,
+        text=True,
+    )
+
+
+def confirm_tag_not_present(*, tag: str, remote: str) -> None:
+    # ls-remote matches a name against the end of each ref: the full name keeps out a tag like x/v1.2.3, and --tags keeps
+    # out a branch that is itself named refs/tags/v1.2.3
+    listing = run_git("ls-remote", "--tags", remote, f"refs/tags/{tag}")
+    if listing.returncode != 0:
+        sys.exit(f"Could not find out whether remote {remote!r} has tag {tag!r}: git's error is above.")
+    if listing.stdout != "":
+        sys.exit(f"Tag {tag!r} already exists on remote {remote!r}.")
+
+
+def push_tag(*, tag: str, remote: str) -> None:
+    push = run_git("push", "--no-follow-tags", remote, f"HEAD:refs/tags/{tag}")
+    if push.returncode != 0:
+        sys.exit(f"Could not push tag {tag!r} to remote {remote!r}: git's error is above.")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Confirm that git tag v<version> is not on a remote, or create it there."
+    )
+    _ = parser.add_argument(
+        "--version", required=True, help="Version string (e.g. 1.0.6 or v1.0.6); the tag will always be v<version>"
+    )
+    modes = parser.add_mutually_exclusive_group(required=True)
+    _ = modes.add_argument(
+        "--confirm-tag-not-present",
+        action="store_true",
+        help="Fail if the remote has the tag, or if it can't be asked. Changes nothing.",
+    )
+    _ = modes.add_argument(
+        "--push-tag-to-remote",
+        action="store_true",
+        help="Create the tag on the remote, on the checked-out commit. Fails if the remote already has it.",
+    )
+    _ = parser.add_argument("--remote", default="origin", help="Name of the git remote to use (default: origin)")
+    args = parser.parse_args()
+    version = args.version.removeprefix("v")
+    if not version:
+        parser.error("argument --version: the version is empty")
+    tag = f"v{version}"
+    # checked before a push too, since git reports success for pushing a tag the remote already has on the same commit
+    confirm_tag_not_present(tag=tag, remote=args.remote)
+    if args.push_tag_to_remote:
+        push_tag(tag=tag, remote=args.remote)
+
+
+if __name__ == "__main__":
+    main()
