@@ -144,6 +144,9 @@ jobs:
         with:
           dotnet-version: '{% endraw %}{{ dotnet_sdk_version }}{% raw %}'
 
+      - name: Pin the .NET SDK # without a global.json, the newest SDK on the runner builds the plugin
+        run: dotnet new globaljson --sdk-version {% endraw %}{{ dotnet_sdk_version }}{% raw %} --roll-forward disable
+
       - name: Install dependencies
         run: dotnet restore
 
