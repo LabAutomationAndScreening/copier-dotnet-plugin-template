@@ -70,7 +70,7 @@ class ContextUpdater(ContextHook):
         context["pyrefly_version"] = "==1.4.0"
         context["vacuum_openapi_version"] = "0.42.3"
         #######
-        context["dotnet_sdk_version"] = "7.0.410"
+        context["dotnet_sdk_version"] = "10.0.201"
 
         context["default_node_version"] = "24.22.1"
         context["nuxt_ui_version"] = "^4.10.0"
