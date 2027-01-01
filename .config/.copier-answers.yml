@@ -1,0 +1,21 @@
+# Changes here will be overwritten by Copier
+_commit: v0.4.90
+_src_path: gh:LabAutomationAndScreening/copier-base-template.git
+copier_answers_directory: .config
+description: Copier template for .NET plugins that are built as DLLs and loaded by
+    a host application
+install_claude_cli: true
+python_ci_versions:
+- 3.13.9
+python_version: 3.13.9
+repo_name: copier-dotnet-plugin-template
+repo_org_name: LabAutomationAndScreening
+repo_org_name_for_copyright: Lab Automation & Screening
+ssh_port_number: 24029
+template_might_want_to_install_aws_ssm_port_forwarding_plugin: false
+template_might_want_to_use_helm: false
+template_publishes_releases: true
+template_uses_pulumi: false
+template_uses_python: false
+template_uses_typescript: false
+

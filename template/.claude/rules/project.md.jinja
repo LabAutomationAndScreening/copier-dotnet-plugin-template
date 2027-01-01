@@ -1,0 +1,5 @@
+# Project Structure
+
+This is a .NET plugin: a class library that is built as a DLL and loaded by a host application. The plugin's project is `{{ plugin_project_name }}/{{ plugin_project_name }}.csproj`.
+
+CI builds and tests on {% if use_windows_in_ci %}Windows{% else %}Linux{% endif %}. Tests that target .NET Framework only run on Windows. On Linux, such as in the devcontainer, building for .NET Framework or with WPF needs `-p:EnableWindowsTargeting=true`.
